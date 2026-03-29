@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Sahay | Elder Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { background-color: #b0d8d4; font-family: 'Inter', sans-serif; }
+        .pretty-card { background: white; border-radius: 2.5rem; transition: 0.4s; border: 2px solid white; }
+        .pretty-card:hover { transform: translateY(-8px); box-shadow: 0 20px 30px rgba(0,0,0,0.1); border-color: #7ecdca; }
+        .btn-action { transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-action:hover { transform: scale(1.03); filter: brightness(1.1); box-shadow: 0 15px 20px rgba(0,0,0,0.2); }
+        .btn-action:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="pb-20">
+
+    <nav class="bg-white/80 backdrop-blur-md px-10 py-4 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center gap-4">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="h-12 w-auto">
+            <h1 class="text-2xl font-bold text-[#3ea8a2]">Sahay</h1>
+        </div>
+        <div class="flex items-center gap-6">
+            <p class="font-bold text-gray-700">Welcome, {{ user_name }}</p>
+            <a href="/logout" class="text-red-500 font-bold hover:underline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-8 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        <div class="lg:col-span-2 space-y-10">
+            <div class="pretty-card p-10">
+                <h2 class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-10">Daily Actions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <button onclick="triggerWellbeing()" class="btn-action bg-[#3ea8a2] text-white py-12 rounded-[2.5rem] flex flex-col items-center gap-4 shadow-xl">
+                        <div class="bg-white/20 p-4 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <span class="text-3xl font-bold">I AM OKAY</span>
+                        {% if checked_in %}<span class="text-[10px] uppercase font-bold bg-white/30 px-3 py-1 rounded-full">Sent Successfully</span>{% endif %}
+                    </button>
+
+                    <button onclick="triggerSOS()" class="btn-action bg-[#f87171] text-white py-12 rounded-[2.5rem] flex flex-col items-center gap-4 shadow-xl">
+                        <div class="bg-white/20 p-4 rounded-full animate-pulse">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                        </div>
+                        <span class="text-3xl font-bold uppercase">Send SOS</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pretty-card p-10">
+                <h2 class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-8">Pill Schedule</h2>
+                <div class="space-y-4">
+                    {% for med in medicines %}
+                    <div class="flex justify-between items-center p-6 border-2 border-gray-50 rounded-[2rem] hover:bg-gray-50 transition-all">
+                        <div class="flex items-center gap-6">
+                            <div class="text-4xl">💊</div>
+                            <div>
+                                <p class="font-bold text-gray-800 text-xl">{{ med.name }}</p>
+                                <p class="text-sm text-gray-400">{{ med.dosage }} • {{ med.time_of_day }}</p>
+                            </div>
+                        </div>
+                        {% if med.is_taken %}
+                            <span class="text-[#3ea8a2] font-bold text-sm bg-green-50 px-4 py-2 rounded-full">Taken</span>
+                        {% else %}
+                            <a href="/take_medicine/{{ med.id }}" class="bg-[#3ea8a2] text-white px-8 py-3 rounded-xl font-bold shadow-md hover:scale-105 active:scale-95 transition">TAKE</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-10">
+            <div class="pretty-card p-10 min-h-[400px]">
+                <h2 class="text-gray-400 text-xs font-bold uppercase mb-8">Upcoming Visits</h2>
+                {% for apt in appointments %}
+                <div class="border-l-8 border-[#3ea8a2] bg-gray-50 p-6 rounded-r-3xl mb-6">
+                    <p class="font-bold text-gray-800 text-lg leading-tight">{{ apt.doctor_name }}</p>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase mt-1">{{ apt.hospital_name }}</p>
+                    <p class="text-[#3ea8a2] font-bold text-sm mt-4">📅 {{ apt.appointment_date }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerSOS() { fetch('/trigger_sos').then(() => Swal.fire({ title: 'Alert Sent!', text: 'Help is coming.', icon: 'warning', confirmButtonColor: '#f87171' })); }
+        function triggerWellbeing() { fetch('/trigger_wellbeing').then(() => Swal.fire({ title: 'Sent!', text: 'Guardian notified.', icon: 'success', confirmButtonColor: '#3ea8a2' }).then(() => location.reload())); }
+    </script>
+</body>
+</html>

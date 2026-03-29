@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Sahay | Guardian Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #b0d8d4; font-family: 'Inter', sans-serif; }
+        .card-white { 
+            background: white; 
+            border-radius: 2rem; 
+            border: 2px solid white; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-white:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); 
+            border-color: #7ecdca;
+        }
+        .btn-teal { background-color: #3ea8a2; color: white; transition: 0.3s; }
+        .btn-teal:hover { background-color: #2f817c; transform: scale(1.02); }
+    </style>
+</head>
+<body class="pb-20">
+
+    <nav class="bg-white/80 backdrop-blur-md px-10 py-4 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center gap-4">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="h-10">
+            <h1 class="text-2xl font-bold text-[#3ea8a2]">Sahay</h1>
+        </div>
+        <div class="flex items-center gap-6 text-sm font-bold">
+            <p class="text-gray-700">Guardian: {{ data.user_name }}</p>
+            <a href="/logout" class="text-red-400 hover:underline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-10 mt-10">
+        
+        {% if not data.has_patient %}
+        <div class="card-white p-12 max-w-lg mx-auto text-center mt-20">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Welcome! 👋</h2>
+            <p class="text-gray-500 mb-8">Link a patient account to start monitoring.</p>
+            <form action="/create_patient" method="POST" class="space-y-4">
+                <input type="text" name="patient_name" class="w-full p-4 border rounded-2xl bg-gray-50 focus:outline-[#3ea8a2]" placeholder="Patient's Full Name" required>
+                <button type="submit" class="w-full btn-teal font-bold py-4 rounded-2xl shadow-lg">CREATE PATIENT ACCOUNT</button>
+            </form>
+        </div>
+        {% else %}
+        
+            <div class="mb-10 bg-white/60 p-6 rounded-[2rem] border-2 border-dashed border-[#3ea8a2] flex justify-between items-center shadow-sm">
+                <div>
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Patient Login Credentials</h3>
+                    <p class="text-lg font-bold text-gray-800 mt-1">
+                        Name: <span class="text-[#3ea8a2]">{{ data.patient_name }}</span> | 
+                        ID: <span class="text-[#3ea8a2]">{{ data.patient_username }}</span> | 
+                        Pass: <span class="text-[#3ea8a2]">{{ data.patient_password }}</span>
+                    </p>
+                </div>
+                <div class="bg-[#3ea8a2] text-white px-4 py-2 rounded-full text-[10px] font-black uppercase">Active Monitor</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                
+                <div class="lg:col-span-2 card-white p-8">
+                    <h2 class="font-bold text-gray-400 text-xs uppercase mb-6 tracking-widest">Wellbeing Status</h2>
+                    <div class="bg-gray-50 rounded-3xl p-10 flex flex-col items-center justify-center text-center border border-white shadow-inner">
+                        {% if data.wellbeing_logs %}
+                            <div class="text-5xl mb-4">✅</div>
+                            <h3 class="text-2xl font-bold text-gray-800">Grandpa is Okay</h3>
+                            <p class="mt-4 bg-[#3ea8a2] text-white px-6 py-2 rounded-full font-bold text-xs">RECEIVED AT: {{ data.wellbeing_logs[0].status_time }}</p>
+                        {% else %}
+                            <div class="text-5xl mb-4 text-gray-200">❓</div>
+                            <h3 class="text-xl font-bold text-gray-400 italic">Awaiting update...</h3>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-white p-8 flex flex-col items-center justify-center text-center {% if data.sos_logs %}bg-red-50 border-red-200{% else %}bg-green-50{% endif %}">
+                    {% if data.sos_logs %}
+                        <div class="text-6xl animate-pulse mb-4">🚨</div>
+                        <h2 class="font-bold text-red-600 uppercase text-lg">SOS TRIGGERED!</h2>
+                        <p class="text-xs text-red-400 mt-2 font-bold">{{ data.sos_logs[0].trigger_time }}</p>
+                    {% else %}
+                        <div class="text-6xl mb-4">👍</div>
+                        <h2 class="font-bold text-gray-800 uppercase text-sm">All Clear</h2>
+                        <p class="text-[10px] text-gray-400 mt-1 font-bold">NO RECENT ALERTS</p>
+                    {% endif %}
+                </div>
+
+                <div class="lg:col-span-2 card-white p-8">
+                    <h2 class="font-bold text-gray-400 text-xs uppercase mb-8 tracking-widest">Medicine Management</h2>
+                    <form action="/add_medicine" method="POST" class="bg-gray-50 p-4 rounded-2xl mb-8 flex gap-2 flex-wrap shadow-inner border border-white">
+                        <input type="hidden" name="patient_id" value="{{ data.patient_id }}">
+                        <input type="text" name="name" placeholder="Pill Name" class="flex-1 p-3 border rounded-xl text-xs focus:outline-[#3ea8a2]" required>
+                        <input type="text" name="dosage" placeholder="Dose" class="w-24 p-3 border rounded-xl text-xs focus:outline-[#3ea8a2]" required>
+                        <select name="time_of_day" class="p-3 border rounded-xl text-xs bg-white focus:outline-[#3ea8a2]">
+                            <option>Morning</option><option>Afternoon</option><option>Night</option>
+                        </select>
+                        <button type="submit" class="btn-teal px-6 rounded-xl font-bold text-xs uppercase">Add</button>
+                    </form>
+                    <div class="space-y-2">
+                        {% for med in data.medicines %}
+                        <div class="flex justify-between items-center p-4 border-b last:border-0 hover:bg-gray-50 rounded-xl transition">
+                            <div>
+                                <p class="font-bold text-sm text-gray-800">{{ med.name }}</p>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">{{ med.dosage }} • {{ med.time_of_day }}</p>
+                            </div>
+                            <span class="text-[9px] font-bold py-1 px-3 rounded-full {% if med.is_taken %}bg-green-100 text-green-700{% else %}bg-orange-100 text-orange-600{% endif %}">
+                                {% if med.is_taken %}TAKEN{% else %}PENDING{% endif %}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card-white p-8">
+                    <h2 class="font-bold text-gray-400 text-xs uppercase mb-8 tracking-widest">Schedule Visit</h2>
+                    <form action="/add_appointment" method="POST" class="space-y-4">
+                        <input type="hidden" name="patient_id" value="{{ data.patient_id }}">
+                        <input type="text" name="hospital" placeholder="Hospital" class="w-full p-4 border rounded-xl bg-gray-50 text-xs" required>
+                        <input type="text" name="doctor" placeholder="Dr. Name" class="w-full p-4 border rounded-xl bg-gray-50 text-xs" required>
+                        <input type="datetime-local" name="date_time" class="w-full p-4 border rounded-xl bg-gray-50 text-xs" required>
+                        <button type="submit" class="w-full btn-teal font-bold py-4 rounded-xl shadow-lg uppercase text-xs">Save Visit</button>
+                    </form>
+                </div>
+
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

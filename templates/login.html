@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Sahaay | Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #b0d8d4; font-family: 'Inter', sans-serif; }
+        .card { background: white; border-radius: 1.5rem; animation: popIn 0.5s ease; }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .btn-teal { background-color: #3ea8a2; color: white; transition: 0.3s; }
+        .btn-teal:hover { background-color: #2f817c; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6">
+    <div class="card p-10 w-full max-w-md border-b-8 border-[#3ea8a2] shadow-2xl">
+        <div class="text-center mb-8">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="h-20 mx-auto mb-4">
+            <h1 class="text-3xl font-bold text-gray-800">Sahay</h1>
+            <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mt-2">Login to your account</p>
+        </div>
+        {% if error %}<p class="bg-red-50 text-red-500 p-3 rounded-lg text-xs font-bold mb-4">{{ error }}</p>{% endif %}
+        <form action="/login" method="POST" class="space-y-4">
+            <input type="text" name="email" class="w-full p-4 border rounded-2xl bg-gray-50 focus:outline-[#3ea8a2]" placeholder="Email or Username" required>
+            <input type="password" name="password" class="w-full p-4 border rounded-2xl bg-gray-50 focus:outline-[#3ea8a2]" placeholder="Password" required>
+            <button type="submit" class="w-full btn-teal font-bold py-4 rounded-2xl shadow-lg uppercase tracking-widest">Login</button>
+        </form>
+        <div class="mt-8 text-center text-xs font-bold"><a href="/signup" class="text-[#3ea8a2] hover:underline">New Guardian? Sign Up</a></div>
+    </div>
+</body>
+</html>
